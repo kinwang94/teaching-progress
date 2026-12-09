@@ -31,21 +31,31 @@ header{
   position:sticky; top:0; z-index:30; background:var(--paper);
   border-bottom:1px solid var(--rule); padding:env(safe-area-inset-top) 0 0;
 }
-.hrow{display:flex;align-items:center;gap:12px;padding:10px 16px 8px;max-width:1200px;margin:0 auto}
-.brand{font-size:17px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
-.brand small{display:block;font-size:11.5px;font-weight:400;color:var(--faint);letter-spacing:.06em}
-.sync{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--soft)}
+.hrow{display:flex;align-items:center;gap:12px;padding:0 16px;max-width:1200px;margin:0 auto}
+.sync{margin-left:auto;display:flex;flex:none;align-items:center;gap:8px;font-size:12.5px;color:var(--soft);white-space:nowrap}
+.sync-status{display:flex;align-items:center;gap:5px}
 .dot{width:8px;height:8px;border-radius:50%;background:#C8CFCE;flex:none}
 .dot.on{background:var(--ok)} .dot.err{background:var(--bad)} .dot.busy{background:var(--warn)}
 .iconbtn{background:none;border:1px solid var(--rule);border-radius:8px;padding:5px 10px;cursor:pointer;color:var(--soft)}
 .iconbtn:hover{border-color:var(--ink);color:var(--ink)}
-nav{display:flex;gap:2px;padding:0 10px 0;max-width:1200px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+nav{display:flex;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{
   background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px 9px;
   color:var(--soft);cursor:pointer;white-space:nowrap;font-size:14.5px
 }
 nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+@media(max-width:640px){
+  .hrow{gap:5px;padding-inline:8px}
+  nav button{padding-inline:5px;min-height:44px;font-size:12.5px}
+  .sync,.sync-status{gap:4px;font-size:11.5px}
+  .sync .dot{width:6px;height:6px}
+  .iconbtn{min-height:44px;padding-inline:6px}
+}
+@media(max-width:360px){
+  nav button{padding-inline:3px}
+  .iconbtn{padding-inline:5px}
+}
 
 main{max-width:1200px;margin:0 auto;padding:16px 16px 80px}
 body.calendar-view main{max-width:none}
@@ -98,11 +108,24 @@ h2.sec:first-child{margin-top:4px}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 
 /* overview */
-.comparison{overflow-x:auto}
-table.cmp{width:100%;border-collapse:collapse;font-size:13.5px}
+.overview-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
+.overview-kpi{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:14px}
+.overview-kpi h3{margin:0 0 2px;font-size:14px;font-weight:600}
+.overview-kpi .num{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
+.overview-kpi .num.overview-class{font-size:20px}
+.overview-kpi .sub{margin-top:3px;font-size:12.5px;color:var(--soft)}
+.comparison{overflow-x:auto;padding:6px 10px 10px}
+table.cmp{width:100%;min-width:600px;border-collapse:collapse;font-size:13.5px}
 table.cmp th,table.cmp td{padding:9px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
 table.cmp th{color:var(--soft);font-weight:600;border-top:0;font-size:12.5px}
-table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums}
+table.cmp .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cmp .cmp-group{background:#FAFBFB}
+.cmp .cmp-group td:first-child{font-weight:600}
+.cmp .cmp-rate{width:34%}
+.cmp .cmp-latest{font-size:13px}
+.cmp .cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.overview-bar{height:6px;margin-top:5px;background:var(--line);border-radius:3px;overflow:hidden}
+.overview-bar i{display:block;height:100%;border-radius:inherit}
 
 /* 代印 */
 .pr-tbl{width:100%;border-collapse:collapse;font-size:13px;min-width:720px}
@@ -168,10 +191,12 @@ table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums}
 .cal .day.exam .dnum,.cal .day.exam .ev{color:#69460E}
 .cal .day.holiday .ev,.cal .day.exam .ev{background:transparent;font-weight:600}
 
-.lz{border:1px solid var(--c);border-color:color-mix(in srgb,var(--c) 68%,white);border-radius:6px;background:var(--card);background:color-mix(in srgb,var(--c) 22%,white);overflow:hidden}
-.lz-h{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:3px 4px 2px 6px;font-size:11.5px;color:var(--ink)}
+.lz{border:1px solid var(--rule);border-left:3px solid var(--c);border-radius:0 6px 6px 0;background:var(--card);background:color-mix(in srgb,var(--c) 10%,white);overflow:hidden}
+.lz-h{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:1px 4px 0 6px;font-size:11.5px;color:#52616A}
 .lz-h .nm{flex:1;min-width:0;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lz-h .pd{flex:none;white-space:nowrap}
+.lz-h .pd{flex:none;white-space:nowrap;padding:1px 5px 1px 4px;border-left:2px solid var(--c);
+  border-left-color:color-mix(in srgb,var(--c) 72%,var(--ink));border-radius:2px 4px 4px 2px;
+  background:var(--line);background:color-mix(in srgb,var(--c) 16%,white);line-height:1.45;font-variant-numeric:tabular-nums}
 .drag-handle{flex:none;border:0;background:transparent;color:var(--soft);padding:2px 4px;min-width:24px;min-height:26px;cursor:grab;touch-action:none;font-size:18px;line-height:1}
 .drag-handle:active{cursor:grabbing}
 .dragging{opacity:.35}
@@ -184,10 +209,11 @@ table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums}
 .restore-schedule{margin-top:8px}
 #toast button{margin-left:12px;border:1px solid currentColor;border-radius:4px;padding:4px 10px;background:transparent;color:inherit;cursor:pointer}
 @media(pointer:coarse){.cal{--lesson-col:280px}.drag-handle{min-width:44px;min-height:44px}}
-.lz-p{padding:3px 6px 6px;font-size:12px;line-height:1.42;color:var(--ink);white-space:pre-wrap;cursor:text}
+@media(pointer:fine){.lz .drag-handle{min-height:24px}}
+.lz-p{padding:2px 6px 4px;font-size:11.5px;line-height:1.42;color:#3C4D55;white-space:pre-wrap;cursor:text}
 .lz.lz-off .lz-p{text-decoration:line-through}
 .offtag{font-size:10px;color:var(--bad);white-space:nowrap}
-.homework-reminder{display:flex;align-items:center;gap:6px;min-width:0;border-left:3px solid var(--c);padding:2px 4px 2px 6px;background:var(--card);background:color-mix(in srgb,var(--c) 12%,white);border-radius:4px;color:var(--ink);font-size:11.5px}
+.homework-reminder{display:flex;align-items:center;gap:6px;min-width:0;border-left:3px solid var(--c);padding:2px 4px 2px 6px;background:var(--card);background:color-mix(in srgb,var(--c) 7%,white);border-radius:4px;color:#3C4D55;font-size:11.5px}
 .homework-reminder strong{flex:none;font-weight:600;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .reminder-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .homework-reminder .drag-handle{min-width:24px;min-height:24px}
@@ -222,19 +248,18 @@ code{background:#F1F3F3;padding:1px 5px;border-radius:4px;font-size:13px}
 
 <header>
   <div class="hrow">
-    <div class="brand">教學進度<small id="brandSub"></small></div>
+    <nav id="nav" role="tablist" aria-label="分頁">
+      <button role="tab" data-v="today" aria-selected="true">今日</button>
+      <button role="tab" data-v="cal">月曆</button>
+      <button role="tab" data-v="print">代印</button>
+      <button role="tab" data-v="overview">總覽對照</button>
+    </nav>
     <div class="sync">
-      <span class="dot" id="dot"></span><span id="syncTxt">未連線</span>
+      <div class="sync-status" role="status"><span class="dot" id="dot" aria-hidden="true"></span><span id="syncTxt">未連線</span></div>
       <button class="iconbtn" id="btnSync" title="立即同步">同步</button>
       <button class="iconbtn" id="btnSet" title="設定">設定</button>
     </div>
   </div>
-  <nav id="nav" role="tablist">
-    <button role="tab" data-v="today" aria-selected="true">今日</button>
-    <button role="tab" data-v="cal">月曆</button>
-    <button role="tab" data-v="print">代印</button>
-    <button role="tab" data-v="overview">總覽對照</button>
-  </nav>
 </header>
 
 <main id="view"></main>
@@ -242,6 +267,6 @@ code{background:#F1F3F3;padding:1px 5px;border-radius:4px;font-size:13px}
 <div class="mask" id="mask"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=11"></script>
+<script src="./app.js?v=12"></script>
 </body>
 </html>
