@@ -73,16 +73,9 @@ h2.sec:first-child{margin-top:4px}
 .tag{font-size:11.5px;padding:1px 7px;border-radius:20px;border:1px solid var(--rule);color:var(--soft);background:#FAFBFB}
 .tag.est{border-color:#E6D6AE;background:#FDF7E8;color:#8A6A1E}
 .tag.test{border-color:#E8C9C6;background:#FBEFEE;color:var(--bad)}
-.tag.hw{border-color:#C9DDD5;background:#EFF6F3;color:var(--ok)}
 .tag.off{border-color:var(--rule);background:#EDEFEF;color:var(--faint)}
 .tag.lend{border-color:#C5D6E2;background:#EEF4F8;color:var(--info)}
 .lact{flex:none;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
-.st{font-size:12px;padding:3px 9px;border-radius:20px;border:1px solid var(--rule);background:#fff;cursor:pointer;white-space:nowrap}
-.st.done{background:#EAF5F0;border-color:#B6D9C9;color:var(--ok);font-weight:600}
-.st.part{background:#FDF7E8;border-color:#E6D6AE;color:#8A6A1E;font-weight:600}
-.st.delay{background:#FBEFEE;border-color:#E8C9C6;color:var(--bad);font-weight:600}
-.st.made{background:#EAF5F0;border-color:#B6D9C9;color:var(--ok)}
-.st.off{background:#F1F3F3;border-color:var(--rule);color:var(--faint);text-decoration:line-through}
 .edit{font-size:12px;color:var(--faint);background:none;border:0;cursor:pointer;padding:2px}
 .edit:hover{color:var(--ink)}
 
@@ -92,13 +85,9 @@ h2.sec:first-child{margin-top:4px}
 .cname{font-weight:600}
 .cstat{margin-left:auto;display:flex;gap:14px;font-size:12.5px;color:var(--soft);text-align:right}
 .cstat b{display:block;font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.2}
-.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px}
-.bar i{display:block;height:100%;border-radius:3px}
 
 .pill{font-size:12.5px;padding:2px 10px;border-radius:20px;font-weight:600}
-.pill.ahead{background:#EAF5F0;color:var(--ok)}
 .pill.on{background:#F1F3F3;color:var(--soft)}
-.pill.behind{background:#FBEFEE;color:var(--bad)}
 
 /* filters */
 .bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
@@ -109,11 +98,7 @@ h2.sec:first-child{margin-top:4px}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 
 /* overview */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.kpi{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:14px}
-.kpi h3{margin:0 0 2px;font-size:14px;display:flex;align-items:center;gap:8px}
-.kpi .num{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;line-height:1.2}
-.kpi .sub{font-size:12.5px;color:var(--faint)}
+.comparison{overflow-x:auto}
 table.cmp{width:100%;border-collapse:collapse;font-size:13.5px}
 table.cmp th,table.cmp td{padding:9px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
 table.cmp th{color:var(--soft);font-weight:600;border-top:0;font-size:12.5px}
@@ -132,12 +117,6 @@ table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums}
 .pr-tbl tr.pr-new td{background:#FBFCFC}
 .pr-tbl .cdot{width:8px;height:8px;border-radius:50%;margin-right:5px}
 
-/* todo */
-.todo{display:flex;gap:11px;padding:11px 14px;border-top:1px solid var(--line);align-items:flex-start}
-.todo:first-child{border-top:0}
-.todo input[type=checkbox]{width:19px;height:19px;margin-top:2px;flex:none;accent-color:#1F7A5A}
-.todo .tmain{flex:1;min-width:0}
-.todo.done .tmain{color:var(--faint);text-decoration:line-through}
 .tdate{font-size:12.5px;color:var(--soft);font-variant-numeric:tabular-nums}
 
 
@@ -189,55 +168,32 @@ table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums}
 .cal .day.exam .dnum,.cal .day.exam .ev{color:#69460E}
 .cal .day.holiday .ev,.cal .day.exam .ev{background:transparent;font-weight:600}
 
-/* 課節卡：上半原定、下半實際 */
-.lz{border:1px solid var(--line);border-left:3px solid var(--c);border-radius:0 6px 6px 0;background:#EEF1F0;overflow:hidden}
-.lz-h{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;padding:2px 4px 2px 6px;background:#E2E7E5;font-size:11px;color:var(--soft)}
+.lz{border:1px solid var(--c);border-color:color-mix(in srgb,var(--c) 68%,white);border-radius:6px;background:var(--card);background:color-mix(in srgb,var(--c) 22%,white);overflow:hidden}
+.lz-h{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:3px 4px 2px 6px;font-size:11.5px;color:var(--ink)}
 .lz-h .nm{flex:1;min-width:0;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lz-h .pd{flex:none;white-space:nowrap}
 .drag-handle{flex:none;border:0;background:transparent;color:var(--soft);padding:2px 4px;min-width:24px;min-height:26px;cursor:grab;touch-action:none;font-size:18px;line-height:1}
 .drag-handle:active{cursor:grabbing}
-.lz-h .stg{flex:none;margin-left:0}
-.lz-content{display:flex;align-items:flex-start;gap:4px}
-.lz-content .lz-p{flex:1;min-width:0}
-.lz-edit{flex:none;display:grid;place-items:center;margin:3px 6px 3px 0;min-width:26px;border:1px solid var(--rule);border-radius:4px;padding:0 4px;background:transparent;color:var(--ink);font-size:17px;line-height:1;cursor:pointer}
-.lz-edit:hover{background:#E2E7E5}
 .dragging{opacity:.35}
 .drop-target{outline:2px solid var(--ink);outline-offset:-2px}
 .cal .day.drop-target,.week-day.drop-target{background:#EDF5F1}
 .drag-preview{position:fixed;z-index:100;pointer-events:none;max-width:220px;padding:8px 12px;background:var(--ink);color:#fff;border-radius:6px;font-size:13px}
-.drag-handle:focus-visible,.lz-edit:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.drag-handle:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .schedule-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .schedule-fields>div{min-width:0}
 .restore-schedule{margin-top:8px}
 #toast button{margin-left:12px;border:1px solid currentColor;border-radius:4px;padding:4px 10px;background:transparent;color:inherit;cursor:pointer}
-@media(pointer:coarse){.cal{--lesson-col:280px}.drag-handle{min-width:44px;min-height:44px}.lz-edit{min-height:36px}}
-.lz.lz-miss .lz-h{background:#FBEBD3}
-.stg{margin-left:auto;display:flex;gap:2px}
-.sb{width:19px;height:17px;border:1px solid var(--rule);background:#fff;cursor:pointer;
-    font-size:11.5px;line-height:1;border-radius:4px;padding:0;color:var(--faint)}
-.sb:hover{border-color:var(--soft)}
-.sb-done.on{background:#1A7F37;border-color:#1A7F37;color:#fff}
-.sb-part.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.sb-delay.on{background:var(--bad);border-color:var(--bad);color:#fff}
-.lz-p{padding:3px 6px;font-size:11px;line-height:1.42;color:var(--soft);white-space:pre-wrap;cursor:text;font-style:italic}
-.lz-a{padding:3px 6px 4px;font-size:11.5px;line-height:1.42;color:var(--ink);font-weight:600;white-space:pre-wrap;
-      background:#fff;border-top:1px solid var(--rule);cursor:text;min-height:20px}
-.lz-a.ph{color:#B9C2C0;font-size:12px;font-weight:400;line-height:1.1;padding:2px 6px 3px}
-.lz:hover .lz-a.ph{color:var(--faint)}
-.lz.st-done .lz-p{color:var(--faint)}
-.lz.st-delay,.lz.st-cancel{background:#FBEFEE}
-.lz.st-delay .lz-h,.lz.st-cancel .lz-h{background:#F6DBD8}
-.lz.st-cancel .lz-p{text-decoration:line-through;color:#B4534C}
-.lz.lz-made,.lz.lz-made .lz-h{background:#EEF1F0}
-.lz.lz-off{opacity:.5}
+@media(pointer:coarse){.cal{--lesson-col:280px}.drag-handle{min-width:44px;min-height:44px}}
+.lz-p{padding:3px 6px 6px;font-size:12px;line-height:1.42;color:var(--ink);white-space:pre-wrap;cursor:text}
 .lz.lz-off .lz-p{text-decoration:line-through}
-.offtag{margin-left:auto;font-size:10px;color:var(--faint);white-space:nowrap}
+.offtag{font-size:10px;color:var(--bad);white-space:nowrap}
+.homework-reminder{display:flex;align-items:center;gap:6px;min-width:0;border-left:3px solid var(--c);padding:2px 4px 2px 6px;background:var(--card);background:color-mix(in srgb,var(--c) 12%,white);border-radius:4px;color:var(--ink);font-size:11.5px}
+.homework-reminder strong{flex:none;font-weight:600;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.reminder-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.homework-reminder .drag-handle{min-width:24px;min-height:24px}
+@media(pointer:coarse){.homework-reminder .drag-handle{min-width:40px;min-height:34px}}
 textarea.inl{width:100%;border:1px solid var(--ink);border-radius:4px;font-size:11px;line-height:1.42;
              padding:2px 4px;resize:vertical;font-family:inherit;background:#fff}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 0;font-size:12px;color:var(--soft);align-items:center}
-.legend span{display:flex;align-items:center;gap:5px}
-.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}
-.legend em{font-style:normal;font-size:13px;width:14px;text-align:center}
 
 /* modal */
 .mask{position:fixed;inset:0;background:rgba(30,42,49,.45);display:none;z-index:60;align-items:flex-end;justify-content:center}
@@ -251,11 +207,6 @@ label.f{display:block;margin:12px 0 5px;font-size:13px;color:var(--soft)}
   width:100%;padding:9px 11px;border:1px solid var(--rule);border-radius:8px;background:#fff
 }
 .modal textarea{min-height:70px;resize:vertical}
-.states{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.states button{padding:7px 13px;border:1px solid var(--rule);border-radius:20px;background:#fff;cursor:pointer;font-size:13.5px}
-.states button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
-.mrow{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:13px;color:var(--soft);cursor:pointer}
-.mrow input{margin-top:3px;accent-color:#1F7A5A}
 .mfoot{display:flex;gap:8px;margin-top:18px}
 .btn{flex:1;padding:11px;border-radius:9px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer;font-weight:600}
 .btn.ghost{background:#fff;color:var(--ink)}
@@ -281,7 +232,6 @@ code{background:#F1F3F3;padding:1px 5px;border-radius:4px;font-size:13px}
   <nav id="nav" role="tablist">
     <button role="tab" data-v="today" aria-selected="true">今日</button>
     <button role="tab" data-v="cal">月曆</button>
-    <button role="tab" data-v="todo">測驗・功課</button>
     <button role="tab" data-v="print">代印</button>
     <button role="tab" data-v="overview">總覽對照</button>
   </nav>
@@ -292,6 +242,6 @@ code{background:#F1F3F3;padding:1px 5px;border-radius:4px;font-size:13px}
 <div class="mask" id="mask"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="./app.js"></script>
+<script src="./app.js?v=11"></script>
 </body>
 </html>
