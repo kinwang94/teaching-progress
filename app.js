@@ -558,7 +558,7 @@ function cellLesson(l) {
       ${off ? '<span class="stg offtag">已取消</span>' : stateBtns(l)}
       <button class="drag-handle" data-edit="${esc(l.id)}" title="拖動調課；按一下編輯課節" aria-label="編輯或拖動課節">⠿</button>
     </div>
-    <div class="lz-content"><div class="lz-p" data-inl="p" data-lid="${l.id}" title="雙擊修改原定內容">${esc(planOf(l)) || '（未定）'}</div><button class="lz-edit" data-edit="${esc(l.id)}" title="修改日期、班級／科目及節次">編輯</button></div>
+    <div class="lz-content"><div class="lz-p" data-inl="p" data-lid="${l.id}" title="雙擊修改原定內容">${esc(planOf(l)) || '（未定）'}</div><button class="lz-edit" data-edit="${esc(l.id)}" title="修改日期、班級／科目及節次" aria-label="編輯課節">✎</button></div>
     <div class="lz-a${act ? '' : ' ph'}" data-inl="a" data-lid="${l.id}" title="雙擊輸入實際進度">${act ? esc(act) : '＋'}</div>
     ${r.n ? `<div class="lz-a" data-inl="n" data-lid="${l.id}" style="color:#8A6A1E">${esc(r.n)}</div>` : ''}
   </div>`;
