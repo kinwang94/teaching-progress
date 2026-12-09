@@ -193,7 +193,7 @@ function periodNumber(period) {
 function compareLessons(a, b) {
   const dateOrder = a.date.localeCompare(b.date);
   if (dateOrder) return dateOrder;
-  const reminderOrder = Number(a.kind === 'homework') - Number(b.kind === 'homework');
+  const reminderOrder = Number(b.kind === 'homework') - Number(a.kind === 'homework');
   if (reminderOrder) return reminderOrder;
   const aPeriod = periodNumber(a.period);
   const bPeriod = periodNumber(b.period);
