@@ -390,6 +390,7 @@ function classTabs() {
 }
 function planOf(l) { return (DATA.over[l.id] != null && DATA.over[l.id] !== '') ? DATA.over[l.id] : l.plan; }
 function recOf(l) { return DATA.rec[l.id] || null; }
+function actualOf(l) { return recOf(l)?.a?.trim() || ''; }
 
 // ---------- 週 ----------
 function weekRange(offset) {
@@ -424,6 +425,7 @@ function lessonRow(l, opts) {
   opts = opts || {};
   const c = CLASSES.find(x => x.id === l.cid);
   const r = recOf(l);
+  const actual = actualOf(l);
   const off = isOff(l);
   const isToday = l.date === todayISO();
   const meta = (opts.showDate === false && l.period)
@@ -435,8 +437,8 @@ function lessonRow(l, opts) {
     <div class="lbody">
       ${opts.showClass ? `<div class="tdate" style="margin-bottom:2px">${esc(c.name)}</div>` : ''}
       <div class="ltitle">${esc(planOf(l)) || '<span style="color:#8B979D">（未定內容）</span>'}</div>
-      ${opts.showRecord !== false && r?.a ? `<div class="lactual">實際：${esc(r.a)}</div>` : ''}
-      ${opts.showRecord !== false && r?.n ? `<div class="lnote">備註：${esc(r.n)}</div>` : ''}
+      ${actual ? `<div class="lactual">實際：${esc(actual)}</div>` : ''}
+      ${opts.showNotes !== false && r?.n ? `<div class="lnote">備註：${esc(r.n)}</div>` : ''}
       ${tagsFor(l)}
     </div>
     <div class="lact">
@@ -513,6 +515,7 @@ function cellLesson(l) {
   if (l.kind === 'homework') return homeworkRow(l);
   const c = CLASSES.find(x => x.id === l.cid);
   const off = isOff(l);
+  const actual = actualOf(l);
   return `<div class="lz${off ? ' lz-off' : ''}" style="--c:${esc(colorOf(c))}" data-drag-id="${esc(l.id)}" draggable="true">
     <div class="lz-h">
       <span class="nm" title="${esc(c.name)}">${esc(c.name)}</span>
@@ -521,6 +524,7 @@ function cellLesson(l) {
       <button class="drag-handle" data-edit="${esc(l.id)}" title="拖動調課；按一下編輯課節" aria-label="編輯或拖動課節">⠿</button>
     </div>
     <div class="lz-p" data-inl="p" data-lid="${esc(l.id)}" title="雙擊修改原定內容">${esc(planOf(l)) || '（未定）'}</div>
+    ${actual ? `<div class="lz-record"><span>實際</span> ${esc(actual)}</div>` : ''}
   </div>`;
 }
 
@@ -579,7 +583,7 @@ function vCal() {
   if (day) {
     const ls = lessonsOn(day);
     h += `<h2 class="sec">${fmtMD(day)}　星期${dowOf(day)}${PLAN.calendar[day] ? '　<span class="tag">' + esc(PLAN.calendar[day].join('、')) + '</span>' : ''}</h2>`;
-    h += ls.length ? `<div class="card">${ls.map(l => lessonRow(l, { showClass: true, showDate: false, showRecord: false })).join('')}</div>`
+    h += ls.length ? `<div class="card">${ls.map(l => lessonRow(l, { showClass: true, showDate: false, showNotes: false })).join('')}</div>`
       : `<div class="empty">這一日沒有排課</div>`;
   }
   return h;
@@ -602,7 +606,7 @@ function vWeekList() {
     const ev = PLAN.calendar[dt];
     h += `<h2 class="sec"><button type="button" class="week-date" data-day="${dt}" aria-pressed="${dt === day}">${fmtMD(dt)}　星期${dowOf(dt)}</button>${ev ? `　<span class="tag">${esc(ev.join('、'))}</span>` : ''}${dt === todayISO() ? '　<span class="pill on">今日</span>' : ''}</h2>`;
     h += rows.length
-      ? `<div class="card">${rows.map(l => lessonRow(l, { showClass: true, showDate: false, showRecord: false })).join('')}</div>`
+      ? `<div class="card">${rows.map(l => lessonRow(l, { showClass: true, showDate: false, showNotes: false })).join('')}</div>`
       : `<div class="empty">沒有排課</div>`;
     h += '</section>';
   });
@@ -705,10 +709,7 @@ function vPrint() {
 
 function vOverview() {
   const today = todayISO();
-  const recordText = lesson => {
-    const record = recOf(lesson);
-    return (record?.a || '').trim() || (record?.n || '').trim();
-  };
+  const recordText = lesson => actualOf(lesson) || recOf(lesson)?.n?.trim() || '';
   const summarize = lessons => {
     const scheduled = lessons.filter(l => !l.noPeriod && !isOff(l)).sort(compareLessons);
     const due = scheduled.filter(l => l.date <= today);

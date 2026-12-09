@@ -191,7 +191,7 @@ table.cmp .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 .cal .day.exam .dnum,.cal .day.exam .ev{color:#69460E}
 .cal .day.holiday .ev,.cal .day.exam .ev{background:transparent;font-weight:600}
 
-.lz{border:1px solid var(--rule);border-left:3px solid var(--c);border-radius:0 6px 6px 0;background:var(--card);background:color-mix(in srgb,var(--c) 10%,white);overflow:hidden}
+.lz{border:1px solid var(--rule);border-left:3px solid var(--c);border-radius:0 6px 6px 0;background:var(--card);background:color-mix(in srgb,var(--c) 6%,white);overflow:hidden}
 .lz-h{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;padding:1px 4px 0 6px;font-size:11.5px;color:#52616A}
 .lz-h .nm{flex:1;min-width:0;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lz-h .pd{flex:none;white-space:nowrap;padding:1px 5px 1px 4px;border-left:2px solid var(--c);
@@ -210,10 +210,12 @@ table.cmp .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 #toast button{margin-left:12px;border:1px solid currentColor;border-radius:4px;padding:4px 10px;background:transparent;color:inherit;cursor:pointer}
 @media(pointer:coarse){.cal{--lesson-col:280px}.drag-handle{min-width:44px;min-height:44px}}
 @media(pointer:fine){.lz .drag-handle{min-height:24px}}
-.lz-p{padding:2px 6px 4px;font-size:11.5px;line-height:1.42;color:#3C4D55;white-space:pre-wrap;cursor:text}
+.lz-p{padding:2px 6px 4px;font-size:11.5px;line-height:1.42;color:#31434C;white-space:pre-wrap;cursor:text}
+.lz-record{padding:3px 6px 4px;font-size:11.5px;line-height:1.42;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.lz-record span{color:#52616A;font-size:10.5px;font-weight:600;margin-right:3px}
 .lz.lz-off .lz-p{text-decoration:line-through}
 .offtag{font-size:10px;color:var(--bad);white-space:nowrap}
-.homework-reminder{display:flex;align-items:center;gap:6px;min-width:0;border-left:3px solid var(--c);padding:2px 4px 2px 6px;background:var(--card);background:color-mix(in srgb,var(--c) 7%,white);border-radius:4px;color:#3C4D55;font-size:11.5px}
+.homework-reminder{display:flex;align-items:center;gap:6px;min-width:0;border-left:3px solid var(--c);padding:2px 4px 2px 6px;background:var(--card);background:color-mix(in srgb,var(--c) 4%,white);border-radius:4px;color:#31434C;font-size:11.5px}
 .homework-reminder strong{flex:none;font-weight:600;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .reminder-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .homework-reminder .drag-handle{min-width:24px;min-height:24px}
@@ -267,6 +269,6 @@ code{background:#F1F3F3;padding:1px 5px;border-radius:4px;font-size:13px}
 <div class="mask" id="mask"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=12"></script>
+<script src="./app.js?v=13"></script>
 </body>
 </html>

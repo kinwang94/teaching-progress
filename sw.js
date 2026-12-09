@@ -1,6 +1,6 @@
 'use strict';
-const VERSION = 'tp-v12';
-const SHELL = ['./', './index.html', './app.js?v=12', './manifest.json',
+const VERSION = 'tp-v13';
+const SHELL = ['./', './index.html', './app.js?v=13', './manifest.json',
   './icon.svg', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
