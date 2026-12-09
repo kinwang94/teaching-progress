@@ -517,12 +517,21 @@ function monthGrid(base) {
 }
 const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
+function periodNumber(period) {
+  const digits = String(period ?? '').normalize('NFKC').match(/\d+/);
+  return digits ? Number(digits[0]) : Infinity;
+}
+
 function lessonsOn(dt) {
   const out = [];
   activeClasses().forEach(c => {
     c.lessons.filter(l => l.date === dt).forEach(l => out.push(l));
   });
-  out.sort(compareLessons);
+  out.sort((a, b) => {
+    const aPeriod = periodNumber(a.period);
+    const bPeriod = periodNumber(b.period);
+    return aPeriod === bPeriod ? compareLessons(a, b) : aPeriod - bPeriod;
+  });
   return out;
 }
 
