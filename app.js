@@ -620,11 +620,7 @@ function vCal() {
     <span><em>✓</em>已上完</span><span><em>–</em>部分</span><span><em style="color:var(--bad)">↷</em>未完成（順延）</span>
     <span><i style="background:#FBEBD3"></i>過期未記錄</span>
     <span><i style="background:#EDEFEF;border:1px solid var(--rule)"></i>已取消課節</span>
-    <span class="sep"></span>
-    ${CLASSES.map(c => `<span><i style="background:${colorOf(c)}"></i>${esc(c.name)}</span>`).join('')}
-  </div>
-  <p class="hintx">拖動卡片到另一日期改日期；放到另一張卡上採用該卡的節次（兩節都會保留）；放到班級／科目分頁改歸屬。手機可拖動卡片右上角的把手。移動後可按「復原」。按「編輯」可修改日期、班級／科目及節次。<br>雙擊上半格改原定內容，雙擊下半格記實際進度（Enter 儲存、Esc 取消）。右上角 ✓／–／↷ 按一下直接設定，再按一下清除。
-  點選日期後，可在右上按「加開課節」，也可在下方查看該日的全部課節。</p>`;
+  </div>`;
 
   if (day) {
     const ls = lessonsOn(day);
