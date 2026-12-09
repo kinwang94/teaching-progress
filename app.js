@@ -128,8 +128,7 @@ function saveLocal() {
   try { localStorage.setItem(LS_DATA, JSON.stringify(DATA)); } catch (e) { console.warn(e); }
 }
 function touch() { saveLocal(); render(); queueSync(); }
-/* extra／print 的 id 是隨機產生、不會重用，刪除後永久記一筆墓碑，
-   避免同步合併時把還沒同步到刪除的舊版本（remote）救回來 */
+/* 刪除後保留標記，避免舊資料同步時使已刪除的項目重新出現。 */
 function markDeleted(collection, id) {
   DATA.tomb = DATA.tomb || {};
   DATA.tomb[collection + ':' + id] = 1;
@@ -150,8 +149,11 @@ let COLOR = {}, PRINT_CLASSES = [], CLASS_SIZE = {}, GROUPS = [], PRINT_RATE = {
 
 function initPlan(p) {
   PLAN = p;
-  // 顯示用副本；移動課節不能改寫原定課表，重新讀取／還原才有可靠基準。
-  CLASSES = (PLAN.classes || []).map(c => ({ ...c, lessons: (c.lessons || []).map(l => ({ ...l })) }));
+  // 調課及刪除套用到顯示用副本，保留原定課表的來源資料。
+  CLASSES = (PLAN.classes || []).map(c => ({
+    ...c,
+    lessons: (c.lessons || []).filter(l => !DATA.tomb['lesson:' + l.id]).map(l => ({ ...l }))
+  }));
   byId = {};
   CLASSES.forEach(c => { c.lessons.forEach((l, i) => { l.cid = c.id; l.idx = i; byId[l.id] = l; }); });
   COLOR = Object.assign({}, PLAN.colors || {});
@@ -162,6 +164,13 @@ function initPlan(p) {
   PRINT_RATE = PLAN.printRate || { bw: 0, color: 0 };
   loadExtras();
   applySchedules();
+}
+
+function removePlanLesson(id) {
+  if (!byId[id]) return;
+  markDeleted('lesson', id);
+  initPlan(PLAN);
+  touch();
 }
 
 function compareLessons(a, b) {
@@ -848,6 +857,7 @@ function openLesson(id) {
   const c = CLASSES.find(x => x.id === l.cid);
   const r = recOf(l) || {};
   const off = isOff(l);
+  const extra = Boolean(DATA.extra[id]);
   $('modal').innerHTML = `
     <h3>${esc(c.name)}　${fmtMD(l.date)}（${dowOf(l.date)}）${l.period ? '　' + esc(l.period) : ''}</h3>
     <div class="ref">原定：${esc(l.plan) || '（未定）'}${l.src ? `\n來源：${esc(l.src)}` : ''}</div>
@@ -881,10 +891,9 @@ function openLesson(id) {
     </div>
     <div class="mfoot">
       <button class="btn danger" id="mOff">${off ? '復原本節課' : '取消本節課'}</button>
-      ${l.src === '加開' ? `<button class="btn danger" id="mDel">刪除本節</button>` : ''}
+      <button class="btn danger" id="mDel">刪除本節</button>
     </div>
-    <p class="hintx" style="margin-top:6px">「取消本節課」用在放假、學校活動、課表排錯——這一格不算課，隨時可以復原。
-    ${l.src === '加開' ? '「刪除本節」把加錯的課節整筆移除，不能復原。' : '原定課節表裡的課只能取消，不會從課表刪掉。'}</p>`;
+    <p class="hintx" style="margin-top:6px">「取消本節課」保留課表上的位置，隨時可以復原。「刪除本節」會永久從課表移除這一節。</p>`;
   let pick = r.s || '';
   let restoringSchedule = false;
   ['fCid', 'fDate', 'fPeriod', 'fTime'].forEach(key => {
@@ -919,7 +928,13 @@ function openLesson(id) {
     closeModal(); touch(); toast('已儲存');
   };
   $('mOff').onclick = () => { closeModal(); setOff(l.id, !off); toast(off ? '已復原' : '已取消本節課'); };
-  if ($('mDel')) $('mDel').onclick = () => { closeModal(); removeExtraLesson(l.id); toast('已刪除'); };
+  $('mDel').onclick = () => {
+    if (!extra && !window.confirm('確定從課表刪除本節？這項操作會同步到其他裝置。')) return;
+    closeModal();
+    if (extra) removeExtraLesson(l.id);
+    else removePlanLesson(l.id);
+    toast('已刪除本節');
+  };
   openModal();
 }
 
