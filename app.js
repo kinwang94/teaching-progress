@@ -420,7 +420,7 @@ function weekRange(offset) {
   const dow = (d.getDay() + 6) % 7;              // 週一 = 0
   d.setDate(d.getDate() - dow + offset * 7);
   const days = [];
-  for (let i = 0; i < 7; i++) {
+  for (let i = 0; i < 6; i++) {
     const x = new Date(d); x.setDate(d.getDate() + i);
     days.push(`${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`);
   }
@@ -520,7 +520,7 @@ function monthGrid(base) {
   const cells = [];
   for (let i = 0; i < 42; i++) {
     const x = new Date(start); x.setDate(start.getDate() + i);
-    cells.push(x);
+    if (x.getDay() !== 0) cells.push(x);
     if (i >= 34 && x.getMonth() !== base.getMonth() && x.getDay() === 0) break;
   }
   return cells;
@@ -564,6 +564,18 @@ function cellLesson(l) {
   </div>`;
 }
 
+const SCHOOL_HOLIDAYS = new Set([
+  '教師節', '中秋節翌日', '國慶節', '重陽節', '追思節', '回歸紀念', '元旦',
+  '鮑思高瞻禮', '聖若瞻禮暨感恩節', '復活節', '清明節', '勞動節', '佛誕節',
+  '聖母進教之佑瞻禮', '端午節'
+]);
+
+function calendarDayType(events = []) {
+  if (events.some(event => SCHOOL_HOLIDAYS.has(event.trim()) || /假期|補假|放假|休假/.test(event))) return ' holiday';
+  if (events.some(event => /(?:考試|統測)(?:週|期間)?$/.test(event.trim()))) return ' exam';
+  return '';
+}
+
 function vCal() {
   if (calMode === 'week') return vWeekList();
   const base = new Date();
@@ -581,15 +593,15 @@ function vCal() {
   </div>`;
   h += classTabs();
 
-  const hasWeekend = dow => cells.some(x => x.getDay() === dow && lessonsOn(isoOf(x)).length);
-  h += `<div class="calwrap"><div class="cal${hasWeekend(6) ? ' has-sat' : ''}${hasWeekend(0) ? ' has-sun' : ''}">${['一', '二', '三', '四', '五', '六', '日'].map(d => `<div class="dowh">${d}</div>`).join('')}`;
+  const hasSaturday = cells.some(x => x.getDay() === 6 && lessonsOn(isoOf(x)).length);
+  h += `<div class="calwrap"><div class="cal${hasSaturday ? ' has-sat' : ''}">${['一', '二', '三', '四', '五', '六'].map(d => `<div class="dowh">${d}</div>`).join('')}`;
   cells.forEach(x => {
     const dt = isoOf(x);
     const out = x.getMonth() !== base.getMonth();
     const ls = lessonsOn(dt);
     const ev = PLAN.calendar[dt];
     const wk = PLAN.weeks && PLAN.weeks[dt];
-    h += `<div class="day${out ? ' out' : ''}${dt === t ? ' today' : ''}${dt === selDay ? ' sel' : ''}" data-drop-day="${dt}">
+    h += `<div class="day${out ? ' out' : ''}${dt === t ? ' today' : ''}${dt === selDay ? ' sel' : ''}${calendarDayType(ev)}" data-drop-day="${dt}">
       <div class="dnum" data-day="${dt}"><b>${x.getDate()}</b>${dt === t ? '今日' : ''}${wk ? `<span class="wk">第 ${wk[1]} 週</span>` : ''}</div>
       ${ev ? `<div class="ev" title="${esc(ev.join('、'))}">${esc(ev.join('、'))}</div>` : ''}
       ${ls.map(cellLesson).join('')}
@@ -609,7 +621,7 @@ function vCal() {
   按日期數字展開該日全部課節，在那裡按「編輯」可以取消整節課（放假、活動、排錯），取消的課節不算進度。</p>`;
 
   const day = selDay;
-  if (day) {
+  if (day && dObj(day).getDay() !== 0) {
     const ls = lessonsOn(day);
     h += `<h2 class="sec">${fmtMD(day)}　星期${dowOf(day)}${PLAN.calendar[day] ? '　<span class="tag">' + esc(PLAN.calendar[day].join('、')) + '</span>' : ''}
       <button class="chip" data-addday="${day}" style="float:right;font-weight:400">＋加開課節</button></h2>`;
@@ -623,7 +635,7 @@ function vWeekList() {
   const days = weekRange(weekOffset);
   let h = `<div class="calbar">
     <button class="chip" data-wk="-1">←</button>
-    <span class="mlab">${fmtMD(days[0])} – ${fmtMD(days[6])}</span>
+    <span class="mlab">${fmtMD(days[0])} – ${fmtMD(days[days.length - 1])}</span>
     <button class="chip" data-wk="1">→</button>
     <button class="chip" data-wk="0">本週</button>
     <span style="flex:1"></span>

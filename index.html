@@ -163,10 +163,9 @@ table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums}
 .seg .chip:first-child{border-radius:20px 0 0 20px}
 .seg .chip:last-child{border-radius:0 20px 20px 0;margin-left:-1px}
 .calwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--rule);border-radius:var(--r)}
-.cal{--lesson-col:240px;display:grid;grid-template-columns:repeat(5,minmax(var(--lesson-col),1fr)) minmax(var(--sat-min,96px),var(--sat-fr,.4fr)) minmax(var(--sun-min,96px),var(--sun-fr,.4fr));gap:1px;background:var(--rule);min-width:calc(5 * var(--lesson-col) + var(--sat-min,96px) + var(--sun-min,96px) + 6px)}
+.cal{--lesson-col:240px;display:grid;grid-template-columns:repeat(5,minmax(var(--lesson-col),1fr)) minmax(var(--sat-min,96px),var(--sat-fr,.4fr));gap:1px;background:var(--rule);min-width:calc(5 * var(--lesson-col) + var(--sat-min,96px) + 5px)}
 .cal.has-sat{--sat-min:var(--lesson-col);--sat-fr:1fr}
-.cal.has-sun{--sun-min:var(--lesson-col);--sun-fr:1fr}
-.cal .dowh:nth-child(6),.cal .dowh:nth-child(7){color:var(--faint)}
+.cal .dowh:nth-child(6){color:var(--faint)}
 .cal .dowh{background:#F6F8F7;text-align:center;padding:6px 0;font-size:12px;color:var(--soft);letter-spacing:.12em}
 .cal .day{background:#fff;min-height:120px;padding:5px 5px 7px;display:flex;flex-direction:column;gap:4px}
 .cal .day.out{background:#FBFBFA}
@@ -179,6 +178,11 @@ table.cmp td.n{text-align:right;font-variant-numeric:tabular-nums}
 .day.today .dnum b{color:var(--warn);font-weight:700}
 .ev{font-size:10.5px;color:#7A5C10;background:#FAF3E3;border-radius:4px;padding:1px 5px;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .day.holiday{background:#F7D9D6}
+.cal .day.exam{background:#FFEDAC}
+.cal .day.holiday .dnum,.cal .day.holiday .ev{color:#822F29}
+.cal .day.exam .dnum,.cal .day.exam .ev{color:#69460E}
+.cal .day.holiday .ev,.cal .day.exam .ev{background:transparent;font-weight:600}
 
 /* 課節卡：上半原定、下半實際 */
 .lz{border:1px solid var(--line);border-left:3px solid var(--c);border-radius:0 6px 6px 0;background:#EEF1F0;overflow:hidden}
