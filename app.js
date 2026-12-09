@@ -576,20 +576,27 @@ function calendarDayType(events = []) {
   return '';
 }
 
+function calendarActions(mode, day) {
+  return `<div class="cal-actions">
+    <span class="seg"><button class="chip" data-cm="month" aria-pressed="${mode === 'month'}">月</button><button class="chip" data-cm="week" aria-pressed="${mode === 'week'}">週</button></span>
+    <button type="button" class="chip cal-add" ${day ? `data-addday="${day}" title="加開 ${fmtMD(day)} 的課節"` : 'disabled title="先點選日期"'}>加開課節</button>
+  </div>`;
+}
+
 function vCal() {
   if (calMode === 'week') return vWeekList();
   const base = new Date();
   base.setDate(1); base.setMonth(base.getMonth() + monthOffset);
   const cells = monthGrid(base);
   const t = todayISO();
+  const day = cells.some(cell => isoOf(cell) === selDay) ? selDay : null;
 
   let h = `<div class="calbar">
     <button class="chip" data-mo="-1">←</button>
     <span class="mlab">${base.getFullYear()} 年 ${base.getMonth() + 1} 月</span>
     <button class="chip" data-mo="1">→</button>
     <button class="chip" data-mo="0">本月</button>
-    <span style="flex:1"></span>
-    <span class="seg"><button class="chip" data-cm="month" aria-pressed="true">月</button><button class="chip" data-cm="week" aria-pressed="false">週</button></span>
+    ${calendarActions('month', day)}
   </div>`;
   h += classTabs();
 
@@ -602,10 +609,9 @@ function vCal() {
     const ev = PLAN.calendar[dt];
     const wk = PLAN.weeks && PLAN.weeks[dt];
     h += `<div class="day${out ? ' out' : ''}${dt === t ? ' today' : ''}${dt === selDay ? ' sel' : ''}${calendarDayType(ev)}" data-drop-day="${dt}">
-      <div class="dnum" data-day="${dt}"><b>${x.getDate()}</b>${dt === t ? '今日' : ''}${wk ? `<span class="wk">第 ${wk[1]} 週</span>` : ''}</div>
+      <button type="button" class="dnum" data-day="${dt}" aria-label="${fmtMD(dt)} 星期${dowOf(dt)}" aria-pressed="${dt === day}"><b>${x.getDate()}</b>${dt === t ? '今日' : ''}${wk ? `<span class="wk">第 ${wk[1]} 週</span>` : ''}</button>
       ${ev ? `<div class="ev" title="${esc(ev.join('、'))}">${esc(ev.join('、'))}</div>` : ''}
       ${ls.map(cellLesson).join('')}
-      <button class="addlz" data-addday="${dt}" title="加開課節" aria-label="加開課節">+</button>
     </div>`;
   });
   h += `</div></div>`;
@@ -618,13 +624,11 @@ function vCal() {
     ${CLASSES.map(c => `<span><i style="background:${colorOf(c)}"></i>${esc(c.name)}</span>`).join('')}
   </div>
   <p class="hintx">拖動卡片到另一日期改日期；放到另一張卡上採用該卡的節次（兩節都會保留）；放到班級／科目分頁改歸屬。手機可拖動卡片右上角的把手。移動後可按「復原」。按「編輯」可修改日期、班級／科目及節次。<br>雙擊上半格改原定內容，雙擊下半格記實際進度（Enter 儲存、Esc 取消）。右上角 ✓／–／↷ 按一下直接設定，再按一下清除。
-  按日期數字展開該日全部課節，在那裡按「編輯」可以取消整節課（放假、活動、排錯），取消的課節不算進度。</p>`;
+  點選日期後，可在右上按「加開課節」，也可在下方查看該日的全部課節。</p>`;
 
-  const day = selDay;
-  if (day && dObj(day).getDay() !== 0) {
+  if (day) {
     const ls = lessonsOn(day);
-    h += `<h2 class="sec">${fmtMD(day)}　星期${dowOf(day)}${PLAN.calendar[day] ? '　<span class="tag">' + esc(PLAN.calendar[day].join('、')) + '</span>' : ''}
-      <button class="chip" data-addday="${day}" style="float:right;font-weight:400">＋加開課節</button></h2>`;
+    h += `<h2 class="sec">${fmtMD(day)}　星期${dowOf(day)}${PLAN.calendar[day] ? '　<span class="tag">' + esc(PLAN.calendar[day].join('、')) + '</span>' : ''}</h2>`;
     h += ls.length ? `<div class="card">${ls.map(l => lessonRow(l, { showClass: true, showDate: false })).join('')}</div>`
       : `<div class="empty">這一日沒有排課</div>`;
   }
@@ -633,21 +637,20 @@ function vCal() {
 
 function vWeekList() {
   const days = weekRange(weekOffset);
+  const day = days.includes(selDay) ? selDay : null;
   let h = `<div class="calbar">
     <button class="chip" data-wk="-1">←</button>
     <span class="mlab">${fmtMD(days[0])} – ${fmtMD(days[days.length - 1])}</span>
     <button class="chip" data-wk="1">→</button>
     <button class="chip" data-wk="0">本週</button>
-    <span style="flex:1"></span>
-    <span class="seg"><button class="chip" data-cm="month" aria-pressed="false">月</button><button class="chip" data-cm="week" aria-pressed="true">週</button></span>
+    ${calendarActions('week', day)}
   </div>`;
   h += classTabs();
   days.forEach(dt => {
-    h += `<section class="week-day" data-drop-day="${dt}">`;
+    h += `<section class="week-day${dt === day ? ' sel' : ''}" data-drop-day="${dt}">`;
     const rows = lessonsOn(dt);
     const ev = PLAN.calendar[dt];
-    h += `<h2 class="sec">${fmtMD(dt)}　星期${dowOf(dt)}${ev ? `　<span class="tag">${esc(ev.join('、'))}</span>` : ''}${dt === todayISO() ? '　<span class="pill on">今日</span>' : ''}
-      <button class="chip" data-addday="${dt}" style="float:right;font-weight:400">＋加開課節</button></h2>`;
+    h += `<h2 class="sec"><button type="button" class="week-date" data-day="${dt}" aria-pressed="${dt === day}">${fmtMD(dt)}　星期${dowOf(dt)}</button>${ev ? `　<span class="tag">${esc(ev.join('、'))}</span>` : ''}${dt === todayISO() ? '　<span class="pill on">今日</span>' : ''}</h2>`;
     h += rows.length
       ? `<div class="card">${rows.map(l => lessonRow(l, { showClass: true, showDate: false })).join('')}</div>`
       : `<div class="empty">沒有排課</div>`;
@@ -1301,7 +1304,7 @@ $('view').addEventListener('click', e => {
   const tn = e.target.closest('[data-tnote]');
   if (tn) { openTaskNote(tn.dataset.tnote); return; }
   const wk = e.target.closest('[data-wk]');
-  if (wk) { weekOffset = wk.dataset.wk === '0' ? 0 : weekOffset + Number(wk.dataset.wk); render(); return; }
+  if (wk) { weekOffset = wk.dataset.wk === '0' ? 0 : weekOffset + Number(wk.dataset.wk); selDay = null; render(); return; }
   const mo = e.target.closest('[data-mo]');
   if (mo) { monthOffset = mo.dataset.mo === '0' ? 0 : monthOffset + Number(mo.dataset.mo); selDay = null; render(); return; }
   const cm = e.target.closest('[data-cm]');
@@ -1323,7 +1326,15 @@ $('view').addEventListener('click', e => {
   if (e.target.id === 'btnSetGo') { openSettings(); return; }
   if (e.target.closest('.lz')) return;
   const dayCell = e.target.closest('[data-day]');
-  if (dayCell) { selDay = selDay === dayCell.dataset.day ? null : dayCell.dataset.day; render(); return; }
+  if (dayCell) {
+    const { day } = dayCell.dataset;
+    const scrollLeft = $('view').querySelector('.calwrap')?.scrollLeft;
+    selDay = selDay === day ? null : day;
+    render();
+    if (scrollLeft != null) $('view').querySelector('.calwrap').scrollLeft = scrollLeft;
+    $('view').querySelector(`[data-day="${day}"]`)?.focus({ preventScroll: true });
+    return;
+  }
   if (e.target.id === 'expCsv') { exportCsv(); return; }
   if (e.target.id === 'expJson') { download(`教學進度備份_${todayISO()}.json`, JSON.stringify(DATA, null, 1), 'application/json'); return; }
   if (e.target.id === 'impJson') {
