@@ -173,9 +173,18 @@ function removePlanLesson(id) {
   touch();
 }
 
+function periodNumber(period) {
+  const digits = String(period ?? '').normalize('NFKC').match(/\d+/);
+  return digits ? Number(digits[0]) : Infinity;
+}
+
 function compareLessons(a, b) {
-  return a.date.localeCompare(b.date) || (a.time || '').localeCompare(b.time || '')
-    || (a.period || 'zz').localeCompare(b.period || 'zz', 'zh-Hant', { numeric: true });
+  const dateOrder = a.date.localeCompare(b.date);
+  if (dateOrder) return dateOrder;
+  const aPeriod = periodNumber(a.period);
+  const bPeriod = periodNumber(b.period);
+  if (aPeriod !== bPeriod) return aPeriod - bPeriod;
+  return (a.period || '').localeCompare(b.period || '', 'zh-Hant', { numeric: true });
 }
 function applySchedules() {
   Object.entries(DATA.schedule || {}).forEach(([id, s]) => {
@@ -188,7 +197,7 @@ function applySchedules() {
       source.lessons = source.lessons.filter(x => x.id !== id);
       dest.lessons.push(l);
     }
-    Object.assign(l, { cid: s.cid, date: s.date, period: s.period, time: s.time });
+    Object.assign(l, { cid: s.cid, date: s.date, period: s.period });
   });
   CLASSES.forEach(c => {
     c.lessons.sort(compareLessons);
@@ -196,7 +205,7 @@ function applySchedules() {
   });
 }
 function scheduleOf(l) {
-  return { cid: l.cid, date: l.date, period: l.period || '', time: l.time || '' };
+  return { cid: l.cid, date: l.date, period: l.period || '' };
 }
 function validSchedule(s) {
   return CLASSES.some(c => c.id === s.cid) && /^\d{4}-\d{2}-\d{2}$/.test(s.date)
@@ -213,7 +222,8 @@ function moveLesson(id, changes) {
   setSchedule(id, after);
   selDay = after.date;
   touch();
-  toast('已移到 ' + fmtMD(after.date) + ' ' + (after.period || '') + ' ' + (after.time || '')
+  const slot = [fmtMD(after.date), after.period].filter(Boolean).join(' ');
+  toast('已移到 ' + slot
     + ' · ' + CLASSES.find(c => c.id === after.cid).name, () => {
       setSchedule(id, before); selDay = before.date; touch(); toast('已復原移動');
     });
@@ -248,7 +258,7 @@ async function refreshPlan(silent) {
 function injectExtra(id, e) {
   if (byId[id]) return;
   const c = CLASSES.find(x => x.id === e.cid); if (!c) return;
-  const l = { id, date: e.date, period: e.period || '', time: e.time || '', plan: e.plan || '', src: '加開', cid: e.cid };
+  const l = { id, date: e.date, period: e.period || '', plan: e.plan || '', src: '加開', cid: e.cid };
   c.lessons.push(l);
   c.lessons.sort(compareLessons);
   byId[id] = l;
@@ -259,9 +269,9 @@ function loadExtras() {
     injectExtra(id, DATA.extra[id]);
   });
 }
-function addExtraLesson(cid, date, period, plan, time = '') {
+function addExtraLesson(cid, date, period, plan) {
   const id = 'extra-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  DATA.extra[id] = { cid, date, period: period || '', time, plan };
+  DATA.extra[id] = { cid, date, period: period || '', plan };
   injectExtra(id, DATA.extra[id]);
   touch();
   return id;
@@ -444,8 +454,8 @@ function lessonRow(l, opts) {
   const st = r && r.s && STATES[r.s] ? STATES[r.s] : null;
   const isToday = l.date === todayISO();
   const meta = (opts.showDate === false && l.period)
-    ? `<b>${esc(l.period)}</b>${l.time ? '<br>' + esc(l.time) : ''}`
-    : `<b>${fmtMD(l.date)}</b>${dowOf(l.date)}${l.period ? '<br>' + esc(l.period) : ''}${l.time ? '<br>' + esc(l.time) : ''}`;
+    ? `<b>${esc(l.period)}</b>`
+    : `<b>${fmtMD(l.date)}</b>${dowOf(l.date)}${l.period ? '<br>' + esc(l.period) : ''}`;
   return `<div class="lesson${isToday ? ' today' : ''}${off ? ' off' : ''}" data-lid="${esc(l.id)}" data-drag-id="${esc(l.id)}" draggable="true">
     <span class="lmark" style="background:${colorOf(c)}"></span>
     <div class="lmeta">${meta}</div>
@@ -517,21 +527,12 @@ function monthGrid(base) {
 }
 const isoOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-function periodNumber(period) {
-  const digits = String(period ?? '').normalize('NFKC').match(/\d+/);
-  return digits ? Number(digits[0]) : Infinity;
-}
-
 function lessonsOn(dt) {
   const out = [];
   activeClasses().forEach(c => {
     c.lessons.filter(l => l.date === dt).forEach(l => out.push(l));
   });
-  out.sort((a, b) => {
-    const aPeriod = periodNumber(a.period);
-    const bPeriod = periodNumber(b.period);
-    return aPeriod === bPeriod ? compareLessons(a, b) : aPeriod - bPeriod;
-  });
+  out.sort(compareLessons);
   return out;
 }
 
@@ -555,9 +556,9 @@ function cellLesson(l) {
       <span class="nm" title="${esc(short)}">${esc(short)}</span>
       ${l.period ? `<span class="pd">${esc(l.period)}</span>` : ''}
       ${off ? '<span class="stg offtag">已取消</span>' : stateBtns(l)}
-      <button class="drag-handle" data-edit="${esc(l.id)}" title="拖動調課；按一下編輯班級、科目及時間" aria-label="編輯或拖動課節">⠿</button>
+      <button class="drag-handle" data-edit="${esc(l.id)}" title="拖動調課；按一下編輯課節" aria-label="編輯或拖動課節">⠿</button>
     </div>
-    <div class="lz-content"><div class="lz-p" data-inl="p" data-lid="${l.id}" title="雙擊修改原定內容">${esc(planOf(l)) || '（未定）'}</div><button class="lz-time" data-edit="${esc(l.id)}" title="修改日期、班級／科目、節次及時間">編輯</button></div>
+    <div class="lz-content"><div class="lz-p" data-inl="p" data-lid="${l.id}" title="雙擊修改原定內容">${esc(planOf(l)) || '（未定）'}</div><button class="lz-edit" data-edit="${esc(l.id)}" title="修改日期、班級／科目及節次">編輯</button></div>
     <div class="lz-a${act ? '' : ' ph'}" data-inl="a" data-lid="${l.id}" title="雙擊輸入實際進度">${act ? esc(act) : '＋'}</div>
     ${r.n ? `<div class="lz-a" data-inl="n" data-lid="${l.id}" style="color:#8A6A1E">${esc(r.n)}</div>` : ''}
   </div>`;
@@ -604,7 +605,7 @@ function vCal() {
     <span class="sep"></span>
     ${CLASSES.map(c => `<span><i style="background:${colorOf(c)}"></i>${esc(c.name)}</span>`).join('')}
   </div>
-  <p class="hintx">拖動卡片到另一日期改日期；放到另一張卡上採用該卡的節次和時間（兩節都會保留）；放到班級／科目分頁改歸屬。手機可拖動卡片右上角的把手。移動後可按「復原」。按「編輯」可修改日期、班級／科目、節次及時間。<br>雙擊上半格改原定內容，雙擊下半格記實際進度（Enter 儲存、Esc 取消）。右上角 ✓／–／↷ 按一下直接設定，再按一下清除。
+  <p class="hintx">拖動卡片到另一日期改日期；放到另一張卡上採用該卡的節次（兩節都會保留）；放到班級／科目分頁改歸屬。手機可拖動卡片右上角的把手。移動後可按「復原」。按「編輯」可修改日期、班級／科目及節次。<br>雙擊上半格改原定內容，雙擊下半格記實際進度（Enter 儲存、Esc 取消）。右上角 ✓／–／↷ 按一下直接設定，再按一下清除。
   按日期數字展開該日全部課節，在那裡按「編輯」可以取消整節課（放假、活動、排錯），取消的課節不算進度。</p>`;
 
   const day = selDay;
@@ -867,6 +868,10 @@ function openLesson(id) {
   const r = recOf(l) || {};
   const off = isOff(l);
   const extra = Boolean(DATA.extra[id]);
+  const baseClass = PLAN.classes.find(c => c.lessons.some(lesson => lesson.id === id));
+  const baseLesson = baseClass?.lessons.find(lesson => lesson.id === id);
+  const original = baseLesson ? { ...baseLesson, cid: baseClass.id } : DATA.extra[id];
+  const canRestore = original && JSON.stringify(scheduleOf(l)) !== JSON.stringify(scheduleOf(original));
   $('modal').innerHTML = `
     <h3>${esc(c.name)}　${fmtMD(l.date)}（${dowOf(l.date)}）${l.period ? '　' + esc(l.period) : ''}</h3>
     <div class="ref">原定：${esc(l.plan) || '（未定）'}${l.src ? `\n來源：${esc(l.src)}` : ''}</div>
@@ -877,9 +882,7 @@ function openLesson(id) {
       <div><label class="f" for="fDate">日期</label><input type="date" id="fDate" value="${esc(l.date)}" required></div>
       <div><label class="f" for="fPeriod">節次</label><input type="text" id="fPeriod" value="${esc(l.period || '')}" placeholder="例如：第 1 節"></div>
     </div>
-    <label class="f" for="fTime">時間（可留空）</label>
-    <input type="text" id="fTime" value="${esc(l.time || '')}" placeholder="例如：08:40–09:20">
-    ${DATA.schedule[id] && !DATA.schedule[id].reset ? '<button class="edit restore-schedule" id="mRestore">還原原定日期、班級／科目及時間</button>' : ''}
+    ${canRestore ? '<button class="edit restore-schedule" id="mRestore">還原原定日期、班級／科目及節次</button>' : ''}
     <label class="f">狀態</label>
     <div class="states" id="stRow">
       ${PICK.map(k => `<button data-s="${k}" aria-pressed="${r.s === k}">${STATES[k].sym}　${STATES[k].label}</button>`).join('')}
@@ -905,7 +908,7 @@ function openLesson(id) {
     <p class="hintx" style="margin-top:6px">「取消本節課」保留課表上的位置，隨時可以復原。「刪除本節」會永久從課表移除這一節。</p>`;
   let pick = r.s || '';
   let restoringSchedule = false;
-  ['fCid', 'fDate', 'fPeriod', 'fTime'].forEach(key => {
+  ['fCid', 'fDate', 'fPeriod'].forEach(key => {
     $(key).addEventListener('input', () => { restoringSchedule = false; });
   });
   $('stRow').onclick = e => {
@@ -915,16 +918,14 @@ function openLesson(id) {
     $('stRow').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x.dataset.s === pick));
   };
   $('mCancel').onclick = closeModal;
-  if ($('mRestore')) $('mRestore').onclick = () => {
-    const baseClass = PLAN.classes.find(x => x.lessons.some(x => x.id === id));
-    const base = baseClass ? { ...baseClass.lessons.find(x => x.id === id), cid: baseClass.id } : DATA.extra[id];
-    if (!base) return;
-    $('fCid').value = base.cid; $('fDate').value = base.date;
-    $('fPeriod').value = base.period || ''; $('fTime').value = base.time || '';
+  if (canRestore) $('mRestore').onclick = () => {
+    $('fCid').value = original.cid;
+    $('fDate').value = original.date;
+    $('fPeriod').value = original.period || '';
     restoringSchedule = true;
   };
   $('mSave').onclick = () => {
-    const schedule = { cid: $('fCid').value, date: $('fDate').value, period: $('fPeriod').value.trim(), time: $('fTime').value.trim() };
+    const schedule = { cid: $('fCid').value, date: $('fDate').value, period: $('fPeriod').value.trim() };
     if (!validSchedule(schedule)) { toast('請選擇有效日期及班級／科目'); $('fDate').focus(); return; }
     const a = $('fA').value.trim(), n = $('fN').value.trim(), o = $('fO').value.trim();
     if (!pick && !a && !n) delete DATA.rec[l.id];
@@ -954,8 +955,6 @@ function openAddLesson(date) {
     <select id="naCid">${CLASSES.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>
     <label class="f">節次（例如：第3節，可留空）</label>
     <input type="text" id="naPeriod" placeholder="例如：第3節">
-    <label class="f" for="naTime">時間（可留空）</label>
-    <input type="text" id="naTime" placeholder="例如：08:40–09:20">
     <label class="f">內容</label>
     <textarea id="naPlan" placeholder="這節課要教什麼"></textarea>
     <div class="mfoot">
@@ -967,7 +966,7 @@ function openAddLesson(date) {
     const cid = $('naCid').value, period = $('naPeriod').value.trim(), plan = $('naPlan').value.trim();
     if (!plan) { toast('請輸入內容'); return; }
     selDay = date;
-    addExtraLesson(cid, date, period, plan, $('naTime').value.trim());
+    addExtraLesson(cid, date, period, plan);
     closeModal(); toast('已加入');
   };
   openModal();
@@ -1134,11 +1133,11 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(u), 1000);
 }
 function exportCsv() {
-  const rows = [['班別', '日期', '星期', '節次', '時間', '學期', '週次', '原定內容', '狀態', '實際內容', '備註', '來源']];
+  const rows = [['班別', '日期', '星期', '節次', '學期', '週次', '原定內容', '狀態', '實際內容', '備註', '來源']];
   CLASSES.forEach(c => c.lessons.forEach(l => {
     const r = recOf(l) || {};
     const wk = PLAN.weeks && PLAN.weeks[l.date];
-    rows.push([c.name, l.date, dowOf(l.date), l.period || '', l.time || '', wk ? wk[0] : '', wk ? wk[1] : '',
+    rows.push([c.name, l.date, dowOf(l.date), l.period || '', wk ? wk[0] : '', wk ? wk[1] : '',
       planOf(l).replace(/\n/g, ' / '), isOff(l) ? '已取消' : r.s ? STATES[r.s].label + (madeUp(r) ? '（已補回）' : '') : '', r.a || '', r.n || '', l.src || '']);
   }));
   const csv = '﻿' + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(',')).join('\r\n');
@@ -1178,7 +1177,7 @@ function finishDrop(target) {
   if (target.dataset.class) moveLesson(dragId, { cid: target.dataset.class });
   else if (target.dataset.dragId) {
     const dest = byId[target.dataset.dragId];
-    if (dest) moveLesson(dragId, { date: dest.date, period: dest.period || '', time: dest.time || '' });
+    if (dest) moveLesson(dragId, { date: dest.date, period: dest.period || '' });
   } else if (target.dataset.dropDay) moveLesson(dragId, { date: target.dataset.dropDay });
 }
 function clearDrag() {
