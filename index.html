@@ -83,7 +83,8 @@ h2.sec:first-child{margin-top:4px}
 .lmeta b{display:block;font-size:14px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
 .lbody{flex:1;min-width:0}
 .ltitle{font-size:14.5px;white-space:pre-wrap;word-break:break-word}
-.lactual{margin-top:5px;font-size:13.5px;color:var(--ok);white-space:pre-wrap}
+.lactual,.lz-record{background:#EAF0F2;color:#20323A;font-weight:600;white-space:pre-wrap;overflow-wrap:anywhere}
+.lactual{margin-top:5px;padding:5px 8px;border-radius:4px;font-size:14px}
 .lnote{margin-top:4px;font-size:13px;color:var(--warn);white-space:pre-wrap}
 .tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .tag{font-size:11.5px;padding:1px 7px;border-radius:20px;border:1px solid var(--rule);color:var(--soft);background:#FAFBFB}
@@ -217,8 +218,8 @@ table.cmp .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowr
 @media(pointer:coarse){.cal{--lesson-col:280px}.drag-handle{min-width:44px;min-height:44px}}
 @media(pointer:fine){.lz .drag-handle{min-height:24px}}
 .lz-p{padding:2px 6px 4px;font-size:11.5px;line-height:1.42;color:#31434C;white-space:pre-wrap;cursor:text}
-.lz-record{padding:3px 6px 4px;font-size:11.5px;line-height:1.42;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
-.lz-record span{color:#52616A;font-size:10.5px;font-weight:600;margin-right:3px}
+.lz-record{margin:1px 5px 5px 6px;padding:4px 6px;border-radius:4px;font-size:12px;line-height:1.42}
+.lz-record span{background:#D4E0E5;border-radius:3px;padding:1px 4px;font-size:10.5px;margin-right:2px}
 .lz.lz-off .lz-p{text-decoration:line-through}
 .offtag{font-size:10px;color:var(--bad);white-space:nowrap}
 .homework-reminder{display:flex;align-items:center;gap:6px;min-width:0;border-left:3px solid var(--c);padding:2px 4px 2px 6px;background:var(--card);background:color-mix(in srgb,var(--c) 4%,white);border-radius:4px;color:#31434C;font-size:11.5px}
@@ -275,6 +276,6 @@ code{background:#F1F3F3;padding:1px 5px;border-radius:4px;font-size:13px}
 <div class="mask" id="mask"><div class="modal" id="modal"></div></div>
 <div class="toast" id="toast"></div>
 
-<script src="./app.js?v=14"></script>
+<script src="./app.js?v=15"></script>
 </body>
 </html>
