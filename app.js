@@ -709,56 +709,60 @@ function vPrint() {
 
 function vOverview() {
   const today = todayISO();
-  const recordText = lesson => actualOf(lesson) || recOf(lesson)?.n?.trim() || '';
   const summarize = lessons => {
     const scheduled = lessons.filter(l => !l.noPeriod && !isOff(l)).sort(compareLessons);
     const due = scheduled.filter(l => l.date <= today);
-    const recorded = due.filter(recordText);
-    const missing = due.filter(l => l.date < today && !recordText(l)).length;
-    const latest = recorded.at(-1);
-    const total = scheduled.length;
+    const recorded = due.filter(actualOf);
+    const actual = recorded.at(-1);
+    const planned = due.filter(l => (planOf(l) || '').trim()).at(-1);
     return {
-      total, due: due.length, recorded: recorded.length, missing,
-      difference: recorded.length - due.length,
-      percent: total ? Math.round(recorded.length / total * 100) : 0,
-      latest: latest ? recordText(latest).split(/\r?\n/, 1)[0] : ''
+      total: scheduled.length,
+      due: due.length,
+      recorded: recorded.length,
+      missing: due.length - recorded.length,
+      percent: due.length ? Math.round(recorded.length / due.length * 100) : null,
+      actual: actual ? { date: actual.date, text: actualOf(actual) } : null,
+      planned: planned ? { date: planned.date, text: planOf(planned).trim() } : null
     };
   };
   const byClass = CLASSES.map(c => ({ c, stats: summarize(c.lessons) }));
   const overall = summarize(CLASSES.flatMap(c => c.lessons));
   const mostMissing = byClass.slice().sort((a, b) => b.stats.missing - a.stats.missing)[0];
+  const formatPercent = percent => percent === null ? '—' : percent + '%';
+  const progressCell = entry => entry
+    ? `<time datetime="${esc(entry.date)}" class="tdate">${fmtMD(entry.date)}</time><div>${esc(entry.text)}</div>` : '—';
   const renderRow = (name, stats, color) => {
     return `<tr${color ? '' : ' class="cmp-group"'}>
       <td>${color ? `<span class="cdot" style="background:${esc(color)}"></span>` : ''}${esc(name)}</td>
       <td class="n">${stats.recorded}</td>
       <td class="n">${stats.due}</td>
-      <td class="n">${stats.difference}</td>
+      <td class="n">${stats.missing}</td>
       <td class="cmp-rate">
-        <div class="overview-bar" aria-hidden="true"><i style="width:${stats.percent}%;background:${esc(color || 'var(--ink)')}"></i></div>
-        <span class="tdate">${stats.percent}%　${stats.total} 節</span>
+        ${stats.percent === null ? '' : `<div class="overview-bar" aria-hidden="true"><i style="width:${stats.percent}%;background:${esc(color || 'var(--ink)')}"></i></div>`}
+        <span class="tdate">${formatPercent(stats.percent)}</span>
       </td>
-      <td class="cmp-latest">${stats.latest ? esc(stats.latest) : '—'}</td>
+      ${color ? `<td class="cmp-latest">${progressCell(stats.actual)}</td>
+        <td class="cmp-latest">${progressCell(stats.planned)}</td>` : '<td colspan="2"></td>'}
     </tr>`;
   };
   const groups = GROUPS.map(group => renderRow(group.name, summarize(CLASSES
     .filter(c => group.ids.includes(c.id)).flatMap(c => c.lessons)))).join('');
   const classes = byClass.map(({ c, stats }) => renderRow(c.name, stats, colorOf(c))).join('');
   return `<div class="overview-grid">
-      <div class="overview-kpi"><h3>全年記錄率</h3><div class="num">${overall.percent}%</div>
-        <div class="sub">全年 ${overall.total} 節，已記錄 ${overall.recorded} 節</div></div>
-      <div class="overview-kpi"><h3>對比原定</h3><div class="num">${overall.difference}</div>
-        <div class="sub">截至今日應上 ${overall.due} 節</div></div>
-      <div class="overview-kpi"><h3>待補紀錄</h3><div class="num">${overall.missing} 節</div>
-        <div class="sub">已過日期的課節</div></div>
-      <div class="overview-kpi"><h3>待補紀錄最多</h3><div class="num overview-class">${mostMissing?.stats.missing ? esc(mostMissing.c.name) : '—'}</div>
+      <div class="overview-kpi"><h3>截至今日記錄率</h3><div class="num">${formatPercent(overall.percent)}</div>
+        <div class="sub">已填實際 ${overall.recorded} 節</div></div>
+      <div class="overview-kpi"><h3>截至今日應上</h3><div class="num">${overall.due} 節</div>
+        <div class="sub">全年 ${overall.total} 節</div></div>
+      <div class="overview-kpi"><h3>未記錄實際</h3><div class="num">${overall.missing} 節</div></div>
+      <div class="overview-kpi"><h3>未記錄最多</h3><div class="num overview-class">${mostMissing?.stats.missing ? esc(mostMissing.c.name) : '—'}</div>
         ${mostMissing?.stats.missing ? `<div class="sub">${mostMissing.stats.missing} 節</div>` : ''}</div>
     </div>
     <h2 class="sec" id="comparison-title">跨班對照</h2>
     <div class="card comparison" role="region" aria-labelledby="comparison-title" tabindex="0">
       <table class="cmp"><thead><tr>
-        <th scope="col">班別</th><th scope="col" class="n">已記錄</th><th scope="col" class="n">應上</th>
-        <th scope="col" class="n" title="已記錄節數減去應上節數">差</th>
-        <th scope="col" class="cmp-rate">全年記錄率</th><th scope="col">目前進度</th>
+        <th scope="col">班別</th><th scope="col" class="n" title="有填寫實際教學內容的課節">已記錄</th><th scope="col" class="n" title="截至今日的課節">應上</th>
+        <th scope="col" class="n">未記錄</th>
+        <th scope="col" class="cmp-rate">記錄率</th><th scope="col">最近實際</th><th scope="col">最近課表</th>
       </tr></thead>
       <tbody>${groups}${classes}</tbody></table>
     </div>
